@@ -15,8 +15,13 @@ val localProperties = Properties().apply {
 
 fun localPropertyOrDefault(key: String, defaultValue: String): String {
     val rawValue = localProperties.getProperty(key)?.trim().orEmpty()
-    val value = rawValue.ifBlank { defaultValue }
-    return "\"${value.replace("\"", "\\\"")}\""
+    val cleanedValue = rawValue
+        .removePrefix("\"").removeSuffix("\"")
+        .removePrefix("'").removeSuffix("'")
+        .removePrefix("[").removeSuffix("]")
+        .trim()
+    val value = cleanedValue.ifBlank { defaultValue }
+    return "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
 }
 
 android {

@@ -15,9 +15,31 @@ object NetworkModule {
     const val TMDB_BACKDROP_BASE_URL = "https://image.tmdb.org/t/p/w780"
     private const val TIMEOUT_SECONDS = 30L
 
+    fun sanitizeConfigString(raw: String): String {
+        return raw.trim()
+            .replace("\"", "")
+            .replace("'", "")
+            .replace("[", "")
+            .replace("]", "")
+            .trim()
+    }
+
     fun normalizeBaseUrl(rawUrl: String): String {
-        val trimmed = rawUrl.trim().ifBlank { "http://10.0.2.2:3000/" }
-        return if (trimmed.endsWith("/")) trimmed else "$trimmed/"
+        var cleaned = sanitizeConfigString(rawUrl)
+
+        if (cleaned.isBlank()) {
+            return "http://10.0.2.2:3000/"
+        }
+
+        if (!cleaned.startsWith("http://") && !cleaned.startsWith("https://")) {
+            cleaned = "http://$cleaned"
+        }
+
+        if (!cleaned.endsWith("/")) {
+            cleaned = "$cleaned/"
+        }
+
+        return cleaned
     }
 
     fun buildTmdbImageUrl(path: String?, useBackdropSize: Boolean = false): String? {

@@ -10,22 +10,24 @@ import okhttp3.Response
  * Supports both TMDB v3 API keys (query parameter) and v4 Bearer tokens.
  */
 class TmdbAuthInterceptor(
-    private val apiKey: String = BuildConfig.TMDB_API_KEY
+    apiKey: String = BuildConfig.TMDB_API_KEY
 ) : Interceptor {
+
+    private val cleanedApiKey = NetworkModule.sanitizeConfigString(apiKey)
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
-        if (apiKey.isBlank()) {
+        if (cleanedApiKey.isBlank()) {
             return chain.proceed(originalRequest)
         }
 
-        val updatedRequest = if (apiKey.startsWith("eyJ")) {
+        val updatedRequest = if (cleanedApiKey.startsWith("eyJ")) {
             originalRequest.newBuilder()
-                .header("Authorization", "Bearer $apiKey")
+                .header("Authorization", "Bearer $cleanedApiKey")
                 .build()
         } else {
             val updatedUrl = originalRequest.url.newBuilder()
-                .addQueryParameter("api_key", apiKey)
+                .addQueryParameter("api_key", cleanedApiKey)
                 .build()
             originalRequest.newBuilder()
                 .url(updatedUrl)
