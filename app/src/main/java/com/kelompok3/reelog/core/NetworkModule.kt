@@ -1,5 +1,6 @@
 package com.kelompok3.reelog.core
 
+import android.util.Log
 import com.kelompok3.reelog.BuildConfig
 import com.kelompok3.reelog.data.remote.ReelogApiService
 import com.kelompok3.reelog.data.remote.TmdbApiService
@@ -74,7 +75,9 @@ object NetworkModule {
 
     fun createReelogOkHttpClient(
         sessionManager: SessionManager,
-        loggingInterceptor: HttpLoggingInterceptor = createLoggingInterceptor()
+        loggingInterceptor: HttpLoggingInterceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(ReelogAuthInterceptor(sessionManager))
@@ -100,9 +103,11 @@ object NetworkModule {
         sessionManager: SessionManager,
         baseUrl: String = BuildConfig.REELOG_BASE_URL
     ): ReelogApiService {
+        val finalUrl = normalizeBaseUrl(baseUrl)
+        Log.d("REELOG_NET", "Reelog API Base URL: $finalUrl (raw: $baseUrl)")
         val okHttpClient = createReelogOkHttpClient(sessionManager)
         return Retrofit.Builder()
-            .baseUrl(normalizeBaseUrl(baseUrl))
+            .baseUrl(finalUrl)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

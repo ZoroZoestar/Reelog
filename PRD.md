@@ -14,11 +14,11 @@ Banyak penikmat film sering lupa daftar film yang sudah ditonton dan kesulitan m
 ## 3. Tech Stack & Dependensi Utama
 - **UI & Navigasi:** Jetpack Compose, Compose Navigation (`NavHost`), Coil (Asynchronous Image Loading).
 - **Concurrency & State:** Kotlin Coroutines (`viewModelScope`, `Dispatchers.IO`), Kotlin `StateFlow`.
-- **Networking (API):** Retrofit2 + OkHttp + Gson/Kotlinx Serialization.
+- **Networking (API):** Retrofit2 + OkHttp + Gson.
   - *External API:* TMDB API (Metadata film, poster, pencarian, daftar trending/populer).
-  - *Internal Backend:* Custom REST API (Node.js Express + MySQL) untuk autentikasi user, ulasan (CRUD), dan sinkronisasi watchlist.
+  - *Internal Backend:* Custom REST API (Node.js Express + MySQL `reelog_db`) untuk autentikasi user, catatan & ulasan pribadi, ulasan komunitas, serta sinkronisasi watchlist.
 - **Local Database (Offline Cache):** Room Persistence Library.
-- **Session Storage:** Jetpack DataStore (Preferences) untuk menyimpan JWT/Auth Token & `user_id`.
+- **Session Storage:** Jetpack DataStore (Preferences) untuk menyimpan JWT/Auth Token & profil/ID pengguna.
 
 ## 4. Desain & Sistem Visual (UI/UX Guidelines)
 Berdasarkan *mockups* pada *screen flow*:
@@ -26,26 +26,33 @@ Berdasarkan *mockups* pada *screen flow*:
 - **Tipografi:** Sans-serif modern (Plus Jakarta Sans / Inter) dengan hierarki jelas antara judul film, metadata (tahun, durasi, rating usia), dan isi ulasan.
 - **Navigasi Utama (Bottom Navigation Bar):** 3 Tab utama:
   1. **Jelajah** (Home / Explore)
-  2. **Diary** (Diary Ulasan Saya)
+  2. **Diary** (Catatan & Ulasan Saya)
   3. **Watchlist** (Daftar Tontonan)
 
 ## 5. Ruang Lingkup Fitur (Scope)
-1. **Autentikasi (Login & Register)** - Dikerjakan bersama.
-2. **F1: Jelajah & Cari Film** - Eksplorasi film berdasarkan kategori dan pencarian judul.
-3. **F2: Detail Film & Ulasan Komunitas** - Informasi lengkap film dan daftar ulasan pengguna lain.
-4. **F3: Sunting Ulasan Saya (CRUD)** - Membuat, membaca statistik/daftar diary, mengubah, dan menghapus ulasan.
-5. **F4: Watchlist (Offline-First)** - Menyimpan film ke daftar tontonan, menandai sudah ditonton, dan sinkronisasi cache lokal via Room.
+1. **Autentikasi (Login & Register)** — Dikerjakan bersama (registrasi akun, masuk dengan JWT, penyimpanan sesi lokal).
+2. **F1: Jelajah & Cari Film** — Eksplorasi film berdasarkan kategori (*Trending*, *Populer*, *Terbaru*, *Indonesia*) dan pencarian judul film via TMDB API.
+3. **F2: Detail Film & Ulasan Komunitas** — Menampilkan sinopsis serta metadata lengkap film dan daftar ulasan pengguna lain.
+4. **F3: Catatan & Ulasan Saya** — Menulis catatan/ulasan baru beserta rating bintang, melihat daftar riwayat ulasan pribadi pada tab *Diary*, serta menyunting atau menghapus ulasan yang sudah dibuat.
+5. **F4: Watchlist (Offline-First)** — Menyimpan film ke daftar tontonan, menandai status sudah ditonton, dan menyinkronkan cache lokal via Room dengan server MySQL.
 
 ## 6. Spesifikasi API Endpoints
 ### A. Internal REST API (Node.js Express + MySQL)
-- `POST /api/auth/login` → Autentikasi user (mengembalikan token & data user).
-- `POST /api/auth/register` → Registrasi akun baru.
-- `POST /api/reviews` → Membuat ulasan baru (*Create*).
-- `GET /api/reviews?user_id={id}` → Mengambil semua ulasan milik user tertentu (*Read - Diary Saya*).
-- `GET /api/reviews/movie/{tmdb_id}` → Mengambil semua ulasan komunitas untuk satu film (*Read - Detail Film*).
-- `PUT /api/reviews/{id}` → Memperbarui ulasan yang sudah ada (*Update*).
-- `DELETE /api/reviews/{id}` → Menghapus ulasan secara permanen (*Delete*).
-- `GET /api/watchlist?user_id={id}`, `POST /api/watchlist`, `PATCH /api/watchlist/{id}`, `DELETE /api/watchlist/{id}` → Sinkronisasi watchlist ke server.
+- **Utilitas & Autentikasi:**
+  - `GET /api/health` → Cek status server Express dan koneksi database `reelog_db`.
+  - `POST /api/auth/register` → Registrasi akun baru (`name`, `email`, `password`).
+  - `POST /api/auth/login` → Autentikasi user (`email`, `password`) → mengembalikan JWT `token` & data `user`.
+- **Catatan & Ulasan (`reviews` — header `Authorization: Bearer <token>`):**
+  - `POST /api/reviews` → Membuat catatan/ulasan baru.
+  - `GET /api/reviews?user_id={id}` → Mengambil semua catatan & ulasan milik user tertentu (*Diary / Catatan & Ulasan Saya*).
+  - `GET /api/reviews/movie/{tmdb_id}` → Mengambil semua ulasan komunitas untuk satu film (*Detail Film*).
+  - `PUT /api/reviews/{id}` → Memperbarui catatan/ulasan yang sudah ada.
+  - `DELETE /api/reviews/{id}` → Menghapus catatan/ulasan secara permanen.
+- **Watchlist (`watchlist` — header `Authorization: Bearer <token>`):**
+  - `GET /api/watchlist?user_id={id}` → Mengambil daftar watchlist user.
+  - `POST /api/watchlist` → Menambahkan film ke watchlist.
+  - `PATCH /api/watchlist/{id}` → Memperbarui status tontonan pada watchlist.
+  - `DELETE /api/watchlist/{id}` → Menghapus film dari watchlist.
 
 ### B. External API (TMDB API)
 - `GET /trending/movie/week` → Daftar film trending minggu ini.
