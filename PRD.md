@@ -33,7 +33,7 @@ Berdasarkan *mockups* pada *screen flow*:
 1. **Autentikasi (Login & Register)** - Dikerjakan bersama.
 2. **F1: Jelajah & Cari Film** - Eksplorasi film berdasarkan kategori dan pencarian judul.
 3. **F2: Detail Film & Ulasan Komunitas** - Informasi lengkap film dan daftar ulasan pengguna lain.
-4. **F3: Kelola Ulasan Saya (CRUD)** - Membuat, membaca statistik/daftar diary, mengubah, dan menghapus ulasan.
+4. **F3: Sunting Ulasan Saya (CRUD)** - Membuat, membaca statistik/daftar diary, mengubah, dan menghapus ulasan.
 5. **F4: Watchlist (Offline-First)** - Menyimpan film ke daftar tontonan, menandai sudah ditonton, dan sinkronisasi cache lokal via Room.
 
 ## 6. Spesifikasi API Endpoints
