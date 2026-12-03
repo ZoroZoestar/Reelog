@@ -1,7 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+val localProperties = Properties().apply {
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+fun localPropertyOrDefault(key: String, defaultValue: String): String {
+    val rawValue = localProperties.getProperty(key)?.trim().orEmpty()
+    val value = rawValue.ifBlank { defaultValue }
+    return "\"${value.replace("\"", "\\\"")}\""
 }
 
 android {
@@ -18,6 +33,17 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField(
+            "String",
+            "TMDB_API_KEY",
+            localPropertyOrDefault("TMDB_API_KEY", "")
+        )
+        buildConfigField(
+            "String",
+            "REELOG_BASE_URL",
+            localPropertyOrDefault("REELOG_BASE_URL", "http://10.0.2.2:3000/")
+        )
     }
 
     buildTypes {
@@ -34,6 +60,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
