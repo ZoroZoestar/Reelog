@@ -28,5 +28,5 @@
 
 1. **Clone repositori ini:**
    ```bash
-   git clone <url-repository-github-kalian>
+   git clone https://github.com/ZoroZoestar/Reelog
    cd Reelog
