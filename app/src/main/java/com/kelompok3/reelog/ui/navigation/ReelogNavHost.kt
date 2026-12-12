@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,15 +28,19 @@ import com.kelompok3.reelog.ui.screens.auth.RegisterScreen
 import com.kelompok3.reelog.ui.screens.explore.ExploreScreen
 import com.kelompok3.reelog.ui.screens.explore.ExploreViewModel
 import com.kelompok3.reelog.ui.screens.explore.SearchScreen
+import com.kelompok3.reelog.ui.screens.watchlist.WatchlistScreen
+import com.kelompok3.reelog.ui.screens.watchlist.WatchlistViewModel
 import com.kelompok3.reelog.ui.theme.PeachDark
 import com.kelompok3.reelog.ui.theme.WarmCream
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 object ReelogRoutes {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val EXPLORE = "explore"
     const val SEARCH = "search"
+    const val WATCHLIST = "watchlist" // [CANTIKA]
 }
 
 @Composable
@@ -137,25 +142,66 @@ fun ReelogNavHost(
                     sessionManager = appContainer.sessionManager
                 )
             )
+            // [CANTIKA] SEMENTARA, sampai halaman Detail (F2) jadi:
+            // ketuk poster di Jelajah = film masuk Watchlist
+            val watchlistVm: WatchlistViewModel = viewModel(
+                factory = WatchlistViewModel.factory(
+                    repository = appContainer.watchlistRepository,
+                    sessionManager = appContainer.sessionManager
+                )
+            )
+            val scope = rememberCoroutineScope()
             ExploreScreen(
                 viewModel = exploreViewModel,
                 onNavigateToSearch = {
                     navController.navigate(ReelogRoutes.SEARCH)
                 },
                 onNavigateToMovieDetail = { movieId ->
-                    showMovieDetailToast(context, movieId)
+                    // [CANTIKA] SEMENTARA - nanti diganti Rayhan dengan navigasi ke Detail
+                    val film = exploreViewModel.uiState.value.movies.firstOrNull { it.id == movieId }
+                    if (film != null) {
+                        scope.launch {
+                            Toast.makeText(context, watchlistVm.tambahFilm(film), Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 },
                 onBottomTabSelected = { tab ->
                     when (tab) {
                         ReelogBottomTab.JELAJAH -> Unit
-                        ReelogBottomTab.DIARY,
-                        ReelogBottomTab.WATCHLIST -> {
+                        // [CANTIKA] tab Watchlist sekarang membuka halaman Watchlist
+                        ReelogBottomTab.WATCHLIST -> navController.bukaTab(ReelogRoutes.WATCHLIST)
+                        ReelogBottomTab.DIARY -> {
                             Toast.makeText(
                                 context,
                                 "Fitur ${tab.label} dalam pengembangan",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
+                    }
+                }
+            )
+        }
+
+        // [CANTIKA] Halaman Watchlist (F4)
+        composable(ReelogRoutes.WATCHLIST) {
+            val watchlistViewModel: WatchlistViewModel = viewModel(
+                factory = WatchlistViewModel.factory(
+                    repository = appContainer.watchlistRepository,
+                    sessionManager = appContainer.sessionManager
+                )
+            )
+            WatchlistScreen(
+                viewModel = watchlistViewModel,
+                keJelajah = { navController.bukaTab(ReelogRoutes.EXPLORE) },
+                pilihTabBawah = { tab ->
+                    when (tab) {
+                        ReelogBottomTab.JELAJAH -> navController.bukaTab(ReelogRoutes.EXPLORE)
+                        ReelogBottomTab.WATCHLIST -> Unit
+                        ReelogBottomTab.DIARY -> Toast.makeText(
+                            context,
+                            "Fitur ${tab.label} dalam pengembangan",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
             )
@@ -196,4 +242,14 @@ private fun showMovieDetailToast(context: Context, movieId: Int) {
         "Detail film ID: $movieId (dalam pengembangan)",
         Toast.LENGTH_SHORT
     ).show()
+}
+
+// [CANTIKA] Pindah tab di bottom bar. Jelajah selalu jadi dasar, jadi tombol Back
+// dari Watchlist kembali ke Jelajah dan halaman tidak menumpuk.
+private fun NavHostController.bukaTab(route: String) {
+    navigate(route) {
+        popUpTo(ReelogRoutes.EXPLORE) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 }

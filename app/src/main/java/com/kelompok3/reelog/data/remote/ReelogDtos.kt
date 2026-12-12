@@ -75,7 +75,7 @@ data class ReviewDto(
 data class WatchlistRequest(
     @SerializedName("user_id") val userId: Int,
     @SerializedName("tmdb_id") val tmdbId: Int,
-    @SerializedName("movie_title") val movieTitle: String,
+    @SerializedName("title") val movieTitle: String, // [CANTIKA] backend pakai "title"
     @SerializedName("poster_path") val posterPath: String?,
     @SerializedName("release_year") val releaseYear: String,
     @SerializedName("genres") val genres: String,
@@ -90,7 +90,7 @@ data class WatchlistDto(
     @SerializedName("id") val id: Int,
     @SerializedName("user_id") val userId: Int,
     @SerializedName("tmdb_id") val tmdbId: Int,
-    @SerializedName("movie_title") val movieTitle: String? = null,
+    @SerializedName("title") val movieTitle: String? = null, // [CANTIKA] backend pakai "title"
     @SerializedName("poster_path") val posterPath: String? = null,
     @SerializedName("release_year") val releaseYear: String? = null,
     @SerializedName("genres") val genres: String? = null,

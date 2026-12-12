@@ -6,6 +6,7 @@ import com.kelompok3.reelog.data.remote.ReelogApiService
 import com.kelompok3.reelog.data.remote.TmdbApiService
 import com.kelompok3.reelog.data.repository.AuthRepository
 import com.kelompok3.reelog.data.repository.MovieRepository
+import com.kelompok3.reelog.data.repository.WatchlistRepository
 
 /**
  * Simple manual dependency container for Reelog.
@@ -40,6 +41,14 @@ class ReelogAppContainer(context: Context) {
     val movieRepository: MovieRepository by lazy {
         MovieRepository(
             tmdbApiService = tmdbApiService
+        )
+    }
+
+    // [CANTIKA] Repository Watchlist (Room + Retrofit)
+    val watchlistRepository: WatchlistRepository by lazy {
+        WatchlistRepository(
+            watchlistDao = database.watchlistDao(),
+            reelogApiService = reelogApiService
         )
     }
 }

@@ -16,6 +16,9 @@ data class WatchlistEntity(
     val genres: String = "",
     val status: String = STATUS_MAU_DITONTON,
     val isSynced: Boolean = false,
+    // [CANTIKA] true = sudah dihapus user tapi server belum tahu (dihapus saat offline).
+    // Disembunyikan dari layar, lalu dihapus permanen setelah server berhasil menghapus.
+    val isDeleted: Boolean = false,
     val updatedAt: Long = System.currentTimeMillis()
 ) {
     companion object {
